@@ -8,35 +8,51 @@
   <link rel="icon" href="data:,">
   <link rel="preload" as="image" href="assets/envelope.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/cover-type.svg" fetchpriority="high">
-  <link rel="stylesheet" href="card.css?v=3">
-  <script src="music.js" defer></script>
-  <script src="effects.js" defer></script>
-  <script src="card.js?v=3" defer></script>
+  <link rel="stylesheet" href="card.css?v=4">
+  <script src="music.js?v=4" defer></script>
+  <script src="effects.js?v=4" defer></script>
+  <script src="card.js?v=4" defer></script>
 </head>
 <body>
   <main id="letter" data-state="loading">
     <div class="stage">
       <div class="paper" id="card">
-        <!-- All art shares one 1080 × 1920 coordinate space. Only the local effects move. -->
-        <div class="inside" aria-hidden="true">
-          <img class="plate" src="assets/winter-tea.webp" decoding="async" fetchpriority="low" alt="">
-          <div class="light">
-            <img class="flame" src="assets/flame.svg" alt="">
-          </div>
-          <img class="plate wish-text" src="assets/wish-type.svg" alt="">
-          <canvas id="sparks" width="256" height="620"></canvas>
-          <img class="plate lines heading" src="assets/keepsake-type.svg" alt="">
-          <img class="plate lines message" src="assets/keepsake-type.svg" alt="">
-          <img class="plate lines postscript" src="assets/keepsake-type.svg" alt="">
-        </div>
+        <!-- The hinged flap, pocket and card are separate physical layers.
+             The intact cover stays in place until the opening begins. -->
         <div class="leaf" aria-hidden="true">
           <div class="front">
-            <img class="plate" src="assets/envelope.webp" fetchpriority="high" alt="">
-            <img class="plate" src="assets/cover-type.svg" fetchpriority="high" alt="">
-            <div class="glint"><canvas id="sheen" width="184" height="276"></canvas></div>
+            <img id="velvet" class="plate" src="assets/envelope.webp" fetchpriority="high" alt="">
+            <img class="plate salutation" src="assets/cover-type.svg" alt="">
+          </div>
+          <canvas id="mat" class="fold"></canvas>
+        </div>
+        <div class="scene" aria-hidden="true">
+          <div class="fold retreat">
+            <canvas id="board"></canvas>
+            <canvas id="lining"></canvas>
+          </div>
+          <div class="pull">
+            <div class="inside">
+              <img class="plate" src="assets/winter-tea.webp" decoding="async" fetchpriority="low" alt="">
+              <div class="light">
+                <img class="flame" src="assets/flame.svg" alt="">
+              </div>
+              <img class="plate wish-text" src="assets/wish-type.svg" alt="">
+              <canvas id="sparks" width="256" height="620"></canvas>
+              <img class="plate lines heading" src="assets/keepsake-type.svg" alt="">
+              <img class="plate lines message" src="assets/keepsake-type.svg" alt="">
+              <img class="plate lines postscript" src="assets/keepsake-type.svg" alt="">
+              <canvas class="twin left-star" width="128" height="128"></canvas>
+              <canvas class="twin right-star" width="128" height="128"></canvas>
+            </div>
+          </div>
+          <div class="fold retreat">
+            <canvas id="pocket"></canvas>
+            <canvas id="shade"></canvas>
+            <canvas id="lid"></canvas>
           </div>
         </div>
-        <div class="crease" aria-hidden="true"><canvas id="edge" width="2" height="86"></canvas></div>
+        <div class="glint" aria-hidden="true"><canvas id="sheen" width="184" height="276"></canvas></div>
         <div class="sr-only" id="cover-copy" hidden>
           <h1><span lang="en">Happy Birthday</span> · 12 月 23 日</h1>
           <p>深蓝丝绒上放着一封信，蓝色火漆里嵌着金色雪花。</p>

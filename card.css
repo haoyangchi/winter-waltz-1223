@@ -86,7 +86,7 @@ button:active, a:active { color: white; }
   /* A stepped paper edge avoids blurring the entire frame on software renderers. */
   box-shadow: 0 3px 0 1px #02091742, 0 5px 0 2px #02091714;
 }
-.paper, .inside, .leaf, .front, .plate, .flame, #loading, noscript {
+.paper, .scene, .pull, .inside, .leaf, .front, .retreat, .plate, .flame, #loading, noscript {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -99,11 +99,11 @@ button:active, a:active { color: white; }
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.inside, .leaf, .crease { pointer-events: none; }
+.scene, .leaf, .fold, .glint { pointer-events: none; }
 .inside { transform: translateZ(0); }
 .plate { contain: paint; }
 .inside, .leaf { visibility: hidden; }
-:is([data-state="wish"], [data-state="celebrating"], [data-state="final"]) :is(.leaf, .crease) { display: none; }
+:is([data-state="wish"], [data-state="celebrating"], [data-state="final"]) :is(.leaf, .glint) { display: none; }
 [data-state="sealed"] .leaf, [data-state="opening"] .leaf,
 [data-state="opening"] .inside, [data-state="wish"] .inside,
 [data-state="celebrating"] .inside, [data-state="final"] .inside { visibility: visible; }
@@ -132,48 +132,117 @@ button:active, a:active { color: white; }
   box-shadow: inset 0 0 0 4px #19375ab3;
 }
 
-/* The moving cut edge reveals a motionless illustration. */
+/* The upright fold lies at y=504 of the original 941 × 1672 cover.
+   Both faces share one hinge but the inner face sits behind the card. */
 .leaf { overflow: hidden; }
+.fold { display: none; }
+.opening-envelope {
+  --depth: clamp(810px, 262vw, 1330px);
+  --drop: 795ms 695ms cubic-bezier(.49,.03,.44,1) both;
+  --rise: 1050ms 472ms cubic-bezier(.34,.045,.24,1) both;
+}
+.opening-envelope .fold { display: block; }
+.retreat, .retreat canvas, #mat {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+#mat { top: 27.511962%; height: 43.062201%; }
+#board, #pocket { top: 30.143541%; height: 36.363636%; }
+#shade, #lid { top: 30.143541%; height: 30.143541%; transform-origin: 50% 0; }
+#lining { top: 0; height: 30.143541%; transform-origin: 50% 100%; }
+#lid, #lining {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.opening-envelope .salutation { animation: disappear 235ms 105ms ease-out both; }
+.opening-envelope #mat { animation: appear 70ms 115ms both; }
+.opening-envelope .scene {
+  transform-origin: 50% 0;
+  animation: pick-up var(--rise), appear 65ms 92ms both;
+}
+/* Split the turn precisely at 90 degrees so a WebView that draws both
+   faces can never put the outside of the lid on top of the portrait. */
+.opening-envelope #lid {
+  animation: unseal 252ms 143ms cubic-bezier(.544,.03845,.705,.5297) both,
+             disappear 395ms steps(1,end) both;
+}
+.opening-envelope #lining {
+  animation: turn-lining 418ms 395ms cubic-bezier(.1698,.5108,.413,1) both,
+             appear 395ms steps(1,end) both;
+}
+.opening-envelope #shade { animation: shade 430ms 145ms ease-out both; }
+.opening-envelope .retreat { animation: slip var(--drop); }
+.opening-envelope .pull { overflow: hidden; animation: reveal var(--drop); }
+.opening-envelope .inside {
+  bottom: auto;
+  height: auto;
+  aspect-ratio: 9/16;
+  transform-origin: 50% 0;
+  animation: draw-card var(--rise);
+}
+.opening-envelope .inside::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid #f3dfbd;
+  outline: 1px solid #b88339;
+  outline-offset: -4px;
+  animation: disappear 235ms 1240ms ease-out both;
+}
+.opening-envelope .wish-text { animation: appear 355ms 1065ms ease-out both; }
+@keyframes unseal {
+  from { transform: perspective(var(--depth)) rotateX(0deg); }
+  to { transform: perspective(var(--depth)) rotateX(90deg); }
+}
+@keyframes turn-lining {
+  from { transform: perspective(var(--depth)) rotateX(-90deg); }
+  to { transform: perspective(var(--depth)) rotateX(-11deg); }
+}
+@keyframes shade {
+  from { opacity: 1; transform: translate3d(0,0,0); }
+  60% { opacity: .4; }
+  to { opacity: 0; transform: translate3d(0,3%,0) scaleY(.44); }
+}
+@keyframes slip {
+  from { transform: translate3d(0,0,0); }
+  to { transform: translate3d(0,74%,0); }
+}
+/* The lower reveal tracks the pocket. No part of the long print can
+   appear below the envelope while its top comes into view. */
+@keyframes reveal {
+  from { height: 64%; }
+  to { height: 138%; }
+}
+/* The card must stay narrower than the pocket until both sides clear it.
+   Move the entire scene closer so the .84-width print lands exactly at 1:1. */
+@keyframes pick-up {
+  from { transform: scale(1); }
+  to { transform: scale(1.19047619); }
+}
+@keyframes draw-card {
+  from { transform: translate3d(0,32.9%,0) scale(.84); }
+  to { transform: translate3d(0,0,0) scale(.84); }
+}
 .glint {
   position: absolute;
   left: 41.48%; top: 46.45%; width: 17.04%; height: 9.58%;
   overflow: hidden;
   border-radius: 50%;
   opacity: 0;
-  mix-blend-mode: color-dodge;
 }
 #sheen {
   position: absolute;
   left: 0; top: -25%;
   width: 100%; height: 150%;
 }
-.crease {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-#edge {
-  position: absolute;
-  top: 98.3%; left: 0; width: 100%; height: 4.5%;
-}
-[data-state="opening"]:not(.quiet) .glint { animation: gleam 180ms ease-in-out both; }
-[data-state="opening"]:not(.quiet) #sheen { animation: sweep 180ms linear both; }
-[data-state="opening"]:not(.quiet) .leaf,
-[data-state="opening"]:not(.quiet) .crease {
-  will-change: transform;
-  animation: lift 670ms 180ms cubic-bezier(.45,.05,.22,1) both;
-}
-[data-state="opening"]:not(.quiet) .crease {
-  animation: lift 670ms 180ms cubic-bezier(.45,.05,.22,1) both, appear 45ms 180ms both;
-}
-[data-state="opening"]:not(.quiet) .front {
-  will-change: transform;
-  animation: unroll 670ms 180ms cubic-bezier(.45,.05,.22,1) both;
-}
+.opening-envelope .glint { animation: gleam 180ms ease-in-out both; }
+.opening-envelope #sheen { animation: sweep 180ms linear both; }
+.waiting:not(.quiet) .glint { animation: wait-glint 1800ms ease-in-out infinite; }
+.waiting:not(.quiet) #sheen { animation: sweep 1800ms ease-in-out infinite; }
+@keyframes wait-glint { 0%, 12%, 72%, 100% { opacity: 0; } 44% { opacity: .55; } }
 @keyframes gleam { 0%, 100% { opacity: 0; } 43% { opacity: 1; } }
 @keyframes sweep { from { transform: translateX(-74%); } to { transform: translateX(74%); } }
-@keyframes lift { to { transform: translate3d(0,-103%,0); } }
-@keyframes unroll { to { transform: translate3d(0,98%,0); } }
 
 /* (752,619) + (96,128) = wick (848,747). The outer box contracts while the inner flame sways. */
 .light {
@@ -215,7 +284,7 @@ button:active, a:active { color: white; }
 .message { clip-path: inset(78.385417% 0 11.197917%); }
 .postscript { clip-path: inset(88.802083% 0 0); }
 [data-state="celebrating"] .wish-text { animation: disappear 230ms ease-out both; }
-[data-state="celebrating"] .light { animation: extinguish 230ms ease-in both; }
+[data-state="celebrating"] .light { animation: extinguish 285ms ease-in-out both; }
 [data-state="celebrating"] .heading { animation: appear 450ms 620ms ease-in-out both; }
 [data-state="celebrating"]:not(.quiet) .dedication { animation: appear 340ms 620ms ease-in-out both; }
 [data-state="celebrating"]:not(.quiet) .greeting { animation: appear 330ms 760ms ease-in-out both; }
@@ -223,8 +292,28 @@ button:active, a:active { color: white; }
 [data-state="celebrating"] .postscript { animation: appear 600ms 1600ms ease-in-out both; }
 @keyframes extinguish {
   0% { opacity: 1; transform: scale(1); }
-  45% { opacity: .8; transform: skewX(-13deg) scale(.9,.68); }
-  100% { opacity: 0; transform: scale(.12,.03); }
+  27% { opacity: 1; transform: rotate(10deg) scale(.92,1.02); }
+  58% { opacity: .78; transform: rotate(39deg) scale(.68,.72); }
+  84% { opacity: .34; transform: rotate(48deg) scale(.43,.28); }
+  100% { opacity: 0; transform: rotate(42deg) scale(.1,.02); }
+}
+/* A pair of glints is aligned with the two original printed stars. */
+.twin {
+  position: absolute;
+  top: 92.239583%;
+  width: 8.333333%;
+  height: 4.6875%;
+  margin: 0;
+  transform: translate(-50%,-50%);
+  opacity: 0;
+}
+.left-star { left: 12.037037%; --shine: 1705ms; }
+.right-star { left: 87.592593%; --shine: 1815ms; }
+[data-state="celebrating"]:not(.quiet) .twin { animation: twinkle 380ms var(--shine) ease-in-out both; }
+@keyframes twinkle {
+  from { opacity: 0; transform: translate(-50%,-50%) scale(.45); }
+  45% { opacity: .92; transform: translate(-50%,-50%) scale(1.12); }
+  to { opacity: 0; transform: translate(-50%,-50%) scale(.7); }
 }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 @keyframes disappear { to { opacity: 0; } }
@@ -325,7 +414,7 @@ body.viewing { overflow: hidden; }
   .viewer-actions > * { padding-inline: 7px; }
 }
 @media (max-width: 350px) { .viewer-actions { gap: 5px; font-size: 14px; } }
-.quiet[data-state="opening"] .leaf { animation: disappear 140ms both; }
+[data-state="opening"]:not(.opening-envelope) .leaf { z-index: 1; animation: disappear 140ms both; }
 .quiet[data-state="celebrating"] :is(.light, .wish-text) { animation: disappear 90ms both; }
 .quiet[data-state="celebrating"] .lines { animation: appear 130ms 90ms both; }
 .paused *, .paused *::after { animation-play-state: paused !important; }

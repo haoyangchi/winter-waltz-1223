@@ -45,6 +45,11 @@
   }
   const recipient = readDedication().catch(() => '');
   let state = 'loading', openingRequested = false, openedAt = 0;
+  let paperReady = false;
+  function prepareEnvelope() {
+    if (paperReady || motion.matches) return;
+    try { paperReady = makeEnvelope(); } catch (_) { paperReady = false; }
+  }
   let timer, frame, elapsed = 0, previous = 0, duration = 0;
   let paused = document.hidden;
 
@@ -55,6 +60,7 @@
   function setState(next) {
     state = main.dataset.state = next;
     main.classList.toggle('quiet', motion.matches);
+    main.classList.toggle('opening-envelope', next === 'opening' && paperReady && !motion.matches);
     cover.hidden = byId('cover-copy').hidden = next !== 'sealed';
     wish.hidden = byId('wish-copy').hidden = next !== 'wish';
     byId('actions').hidden = byId('blessing').hidden = next !== 'final';
@@ -228,13 +234,27 @@
       await prepare('.front', reload);
       setState('sealed');
       music.prepare();
+      if (window.requestIdleCallback) requestIdleCallback(prepareEnvelope,{timeout:500});
+      else requestAnimationFrame(prepareEnvelope);
       if (reload) focus(cover);
     } catch (_) {
       status('封面加载失败', () => loadCover(true));
     }
   }
 
+  // Reuse a single decoded title. If the cover is still waiting for a tap,
+  // the costly local typesetting can finish entirely before the gesture.
+  let headingReady;
+  function prepareTitle() {
+    if (!headingReady) headingReady = addDedication().catch(() => {});
+    return headingReady;
+  }
   let insideReady = prepare('.inside', false).then(() => true, () => false);
+  if (gift && window.requestIdleCallback) insideReady.then(ok => {
+    if (ok) requestIdleCallback(() => {
+      if (state === 'sealed' && !openingRequested && !paused) prepareTitle();
+    });
+  });
   loadCover();
   async function openLetter() {
     if (state !== 'sealed' || openingRequested) return;
@@ -243,13 +263,18 @@
     music.open();
     cover.disabled = true;
     status();
-    timer = setTimeout(() => status('正在展开贺卡…'), 450);
+    main.classList.add('waiting');
+    prepareEnvelope();
+    timer = setTimeout(() => {
+      status('正在展开贺卡…');
+    }, 450);
     if (!(await insideReady)) {
       insideReady = prepare('.inside', true).then(() => true, () => false);
     }
     const ok = await insideReady;
-    if (ok && gift) await addDedication().catch(() => {});
+    if (ok && gift) await prepareTitle();
     clearTimeout(timer);
+    main.classList.remove('waiting');
     status();
     cover.disabled = false;
     openingRequested = false;
@@ -258,12 +283,13 @@
       status('内页加载失败', openLetter);
       return;
     }
-    transition('opening', 850, 140);
+    transition('opening', paperReady ? 1560 : 160, 140);
   }
 
   cover.addEventListener('click', openLetter);
   wish.addEventListener('click', () => {
     if (state !== 'wish' || performance.now() - openedAt < 360) return;
+    music.blow();
     transition('celebrating', 2200, 220);
   });
   document.addEventListener('keydown', event => {
