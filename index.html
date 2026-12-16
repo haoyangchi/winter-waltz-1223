@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c192e">
+  <title>12 月 23 日 · 生日快乐！</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="assets/envelope.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/cover-type.svg" fetchpriority="high">
+  <link rel="stylesheet" href="card.css">
+  <script src="music.js" defer></script>
+  <script src="effects.js" defer></script>
+  <script src="card.js" defer></script>
+</head>
+<body>
+  <main id="letter" data-state="loading">
+    <div class="stage">
+      <div class="paper" id="card">
+        <!-- All art shares one 1080 × 1920 coordinate space. Only the local effects move. -->
+        <div class="inside" aria-hidden="true">
+          <img class="plate" src="assets/winter-tea.webp" decoding="async" fetchpriority="low" alt="">
+          <div class="light">
+            <img class="flame" src="assets/flame.svg" alt="">
+          </div>
+          <img class="plate wish-text" src="assets/wish-type.svg" alt="">
+          <canvas id="sparks" width="256" height="620"></canvas>
+          <img class="plate lines heading" src="assets/keepsake-type.svg" alt="">
+          <img class="plate lines message" src="assets/keepsake-type.svg" alt="">
+          <img class="plate lines postscript" src="assets/keepsake-type.svg" alt="">
+        </div>
+        <div class="leaf" aria-hidden="true">
+          <div class="front">
+            <img class="plate" src="assets/envelope.webp" fetchpriority="high" alt="">
+            <img class="plate" src="assets/cover-type.svg" fetchpriority="high" alt="">
+            <div class="glint"><canvas id="sheen" width="184" height="276"></canvas></div>
+          </div>
+        </div>
+        <div class="crease" aria-hidden="true"><canvas id="edge" width="2" height="86"></canvas></div>
+        <div class="sr-only" id="cover-copy" hidden>
+          <h1><span lang="en">Happy Birthday</span> · 12 月 23 日</h1>
+          <p>深蓝丝绒上放着一封信，蓝色火漆里嵌着金色雪花。</p>
+        </div>
+        <button id="open" class="zone" aria-label="轻触火漆，拆开贺卡" hidden></button>
+        <div class="sr-only" id="wish-copy" hidden>
+          <h1>许个愿吧</h1>
+          <p>桑多涅坐在雪夜的窗边，望着莓果蛋糕上的一支金色蜡烛。</p>
+        </div>
+        <button id="wish" class="zone" aria-label="许个愿吧。轻点蜡烛，吹灭烛火" hidden>
+          <span aria-hidden="true"></span>
+        </button>
+        <div class="sr-only" id="blessing" hidden>
+          <p>12 月 23 日</p>
+          <h1>生日快乐！</h1>
+          <p>祝你新的一岁万事胜意，天天开心！</p>
+          <p>愿所有期待都能如期而至。</p>
+          <p>当然，还有十连双金，小保底不歪！</p>
+        </div>
+        <div id="loading" role="status" aria-label="贺卡载入中">
+          <svg width="34" height="34" viewBox="-24 -24 48 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path id="crystal" d="M0 -21V21M-6 -15L0 -10L6 -15M-6 15L0 10L6 15"></path>
+            <use href="#crystal" transform="rotate(60)"></use>
+            <use href="#crystal" transform="rotate(120)"></use>
+          </svg>
+        </div>
+        <noscript>请在浏览器中启用 JavaScript，或<a href="assets/birthday-1223.png">查看生日贺卡</a>。</noscript>
+      </div>
+
+    </div>
+
+    <div class="sound">
+      <button id="music" type="button" aria-label="背景音乐" aria-pressed="true">
+        <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" aria-hidden="true">
+          <circle cx="16" cy="16" r="15.4" stroke-width=".8" stroke-opacity=".62"></circle>
+          <g stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 20.8V11L22 8.5V18M13 14L22 11.5"></path>
+            <ellipse cx="10.7" cy="21.3" rx="2.4" ry="1.75" transform="rotate(-20 10.7 21.3)"></ellipse>
+            <ellipse cx="19.7" cy="18.6" rx="2.4" ry="1.75" transform="rotate(-20 19.7 18.6)"></ellipse>
+            <path class="slash" d="M8 7.8L24 24.2"></path>
+          </g>
+        </svg>
+      </button>
+    </div>
+
+    <div class="below">
+      <div id="notice" hidden>
+        <span role="status"></span>
+        <button id="retry" hidden>重新加载</button>
+      </div>
+      <div id="actions" hidden>
+        <button id="save">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3V15M7 10L12 15L17 10M4 15V20H20V15"></path>
+          </svg>
+          保存贺卡
+        </button>
+        <button id="replay">再看一次</button>
+      </div>
+    </div>
+    <div id="announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  </main>
+
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="保存生日贺卡" hidden>
+    <div class="picture">
+      <img id="original" width="1080" height="1920" alt="12 月 23 日生日贺卡，桑多涅和冬夜窗边的生日茶桌" hidden>
+      <p id="pending" role="status">正在载入高清贺卡…</p>
+      <button id="reload-image" hidden>重新加载图片</button>
+    </div>
+    <div class="viewer-actions">
+      <span id="hint" hidden>长按图片保存</span>
+      <a id="download" href="assets/birthday-1223.png" download="birthday-1223.png" hidden>下载原图</a>
+      <button id="close">关闭</button>
+    </div>
+  </div>
+</body>
+</html>

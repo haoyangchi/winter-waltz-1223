@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <title>烛火</title>
+    <circle cx="96" cy="96" r="96.00" fill="#ff8a1b" fill-opacity="0.003"/>
+  <circle cx="96" cy="96" r="93.26" fill="#ff8a1b" fill-opacity="0.006"/>
+  <circle cx="96" cy="96" r="90.51" fill="#ff8a1b" fill-opacity="0.008"/>
+  <circle cx="96" cy="96" r="87.77" fill="#ff8a1b" fill-opacity="0.011"/>
+  <circle cx="96" cy="96" r="85.03" fill="#ff8a1b" fill-opacity="0.014"/>
+  <circle cx="96" cy="96" r="82.29" fill="#ff8a1b" fill-opacity="0.016"/>
+  <circle cx="96" cy="96" r="79.54" fill="#ff8a1b" fill-opacity="0.019"/>
+  <circle cx="96" cy="96" r="76.80" fill="#ff8a1b" fill-opacity="0.022"/>
+  <circle cx="96" cy="96" r="74.06" fill="#ff8a1b" fill-opacity="0.024"/>
+  <circle cx="96" cy="96" r="71.31" fill="#ff8a1b" fill-opacity="0.027"/>
+  <circle cx="96" cy="96" r="68.57" fill="#ff8a1b" fill-opacity="0.030"/>
+  <circle cx="96" cy="96" r="65.83" fill="#ff8a1b" fill-opacity="0.033"/>
+  <circle cx="96" cy="96" r="63.09" fill="#ff8a1b" fill-opacity="0.035"/>
+  <circle cx="96" cy="96" r="60.34" fill="#ff8a1b" fill-opacity="0.038"/>
+  <circle cx="96" cy="96" r="57.60" fill="#ff8a1b" fill-opacity="0.041"/>
+  <circle cx="96" cy="96" r="54.86" fill="#ff8a1b" fill-opacity="0.043"/>
+  <circle cx="96" cy="96" r="52.11" fill="#ff8a1b" fill-opacity="0.046"/>
+  <circle cx="96" cy="96" r="49.37" fill="#ff8a1b" fill-opacity="0.049"/>
+  <circle cx="96" cy="96" r="46.63" fill="#ff8a1b" fill-opacity="0.051"/>
+  <circle cx="96" cy="96" r="43.89" fill="#ff8a1b" fill-opacity="0.054"/>
+  <circle cx="96" cy="96" r="41.14" fill="#ff8a1b" fill-opacity="0.057"/>
+  <circle cx="96" cy="96" r="38.40" fill="#ffba35" fill-opacity="0.059"/>
+  <circle cx="96" cy="96" r="35.66" fill="#ffba35" fill-opacity="0.062"/>
+  <circle cx="96" cy="96" r="32.91" fill="#ffba35" fill-opacity="0.065"/>
+  <circle cx="96" cy="96" r="30.17" fill="#ffba35" fill-opacity="0.067"/>
+  <circle cx="96" cy="96" r="27.43" fill="#ffba35" fill-opacity="0.070"/>
+  <circle cx="96" cy="96" r="24.69" fill="#ffba35" fill-opacity="0.073"/>
+  <circle cx="96" cy="96" r="21.94" fill="#ffba35" fill-opacity="0.076"/>
+  <circle cx="96" cy="96" r="19.20" fill="#ffba35" fill-opacity="0.078"/>
+  <circle cx="96" cy="96" r="16.46" fill="#ffba35" fill-opacity="0.081"/>
+  <circle cx="96" cy="96" r="13.71" fill="#ffba35" fill-opacity="0.084"/>
+  <circle cx="96" cy="96" r="10.97" fill="#ffba35" fill-opacity="0.086"/>
+  <circle cx="96" cy="96" r="8.23" fill="#ffba35" fill-opacity="0.089"/>
+  <circle cx="96" cy="96" r="5.49" fill="#ffba35" fill-opacity="0.092"/>
+  <circle cx="96" cy="96" r="2.74" fill="#ffba35" fill-opacity="0.094"/>
+  <path fill="#ffb12b" d="M96 128 C72 125 87 94 99 62 C95 81 125 121 96 128Z"/>
+  <path fill="#fffde6" d="M96 126 C80 124 92 98 98 77 C96 95 117 121 96 126Z"/>
+  <path fill="#ffcd69" d="M96 128 Q89 126 96 115 Q104 125 96 128Z"/>
+</svg>
