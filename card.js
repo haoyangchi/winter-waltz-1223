@@ -11,6 +11,39 @@
   preparePaper();
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const wechat = /MicroMessenger/i.test(navigator.userAgent);
+  const download = byId('download');
+  const basePicture = download.getAttribute('href');
+  let pictureStatus = 'idle', stamp = null, pictureURL = '';
+  // Only a verification key lives in the program. The browser reads a signed
+  // name from the URL fragment. It is never fetched, posted or persisted.
+  const verifier = 'BHBrxB/9yNZhNs+Me5gSllB40Npah19X8hCnq01FvISsGW1AeME2MpiCYbiGBRSqRPVf17jj8UV47/KXLKCB/Ns=';
+  function readGift() {
+    const m = /^#gift=([a-zA-Z0-9_-]{90,140})(?:$|[?&#])/.exec(location.hash);
+    return m ? m[1] : '';
+  }
+  const gift = readGift();
+  function checkAddress() {
+    if (gift === readGift()) return;
+    document.documentElement.style.visibility = 'hidden';
+    location.reload();
+  }
+  window.addEventListener('hashchange', checkAddress);
+  window.addEventListener('pageshow', checkAddress);
+  async function readDedication() {
+    if (!gift || !window.crypto || !crypto.subtle) return '';
+    const decode = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw',decode(verifier),
+      {name:'ECDSA', namedCurve:'P-256'}, false, ['verify']);
+    const payload = decode(gift);
+    // Reject non-canonical encodings, including edits to unused padding bits.
+    if (btoa(String.fromCharCode(...payload)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'') !== gift) return '';
+    const body = payload.slice(0,-64);
+    const ok = await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,payload.slice(-64),body);
+    if (!ok) return '';
+    const name = new TextDecoder().decode(body.slice(3));
+    return /^[\u3400-\u9fff]{1,5}$/.test(name) ? name : '';
+  }
+  const recipient = readDedication().catch(() => '');
   let state = 'loading', openingRequested = false, openedAt = 0;
   let timer, frame, elapsed = 0, previous = 0, duration = 0;
   let paused = document.hidden;
@@ -105,6 +138,90 @@
     return Promise.all(Array.from(document.querySelectorAll(layer + ' img'), img => ready(img, reload)));
   }
 
+  function ornaments(ctx) {
+    for (const side of [-1,1]) {
+      ctx.save();
+      ctx.translate(540 + side * 138,1348);
+      ctx.strokeStyle = '#AD8451';
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.lineTo(side * 75,0);
+      ctx.stroke();
+      ctx.fillStyle = '#AD8047';
+      ctx.beginPath();
+      ctx.moveTo(0,-9.6);
+      ctx.quadraticCurveTo(.64,-.72,6.96,0);
+      ctx.quadraticCurveTo(.64,.72,0,9.6);
+      ctx.quadraticCurveTo(-.64,.72,-6.96,0);
+      ctx.quadraticCurveTo(-.64,-.72,0,-9.6);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  function drawName(ctx,name) {
+    const chars = Array.from(name);
+    const step = Math.min(74, 228/chars.length);
+    const size = Math.min(62,step*.85);
+    ctx.font = '675 '+size+'px "Noto Serif SC","Songti SC","STSong","Source Han Serif SC","SimSun","Noto Serif CJK SC",serif';
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#813142';
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = .36;
+    const boxes = chars.map(ch => ctx.measureText(ch));
+    const top = Math.max(...boxes.map(b => b.actualBoundingBoxAscent || size*.85));
+    const bottom = Math.max(...boxes.map(b => b.actualBoundingBoxDescent || size*.1));
+    const baseline = 1347+(top-bottom)/2;
+    chars.forEach((ch,i) => {
+      const b = boxes[i];
+      const middle = Number.isFinite(b.actualBoundingBoxRight) ?
+        (b.actualBoundingBoxRight-b.actualBoundingBoxLeft)/2 : b.width/2;
+      const x = 540 + (i-(chars.length-1)/2)*step - middle;
+      ctx.strokeText(ch,x,baseline);
+      ctx.fillText(ch,x,baseline);
+    });
+  }
+  async function addDedication() {
+    const name = await recipient;
+    if (!name || stamp) return;
+    const old = document.querySelector('.inside .heading');
+    const sheet = document.createElement('canvas');
+    sheet.width = 1080;
+    sheet.height = 1920;
+    const ctx = sheet.getContext('2d');
+    // Reuse the date and original greeting paths; all lettering stays aligned
+    // to the 1080 x 1920 illustration, regardless of the screen dimensions.
+    // WebKit can interpret a cropped SVG in display pixels. Clip the target
+    // and draw the full vector at an explicit size on both passes instead.
+    function lettering(x,y,w,h,dx,dy,scale) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x,y,w,h);
+      ctx.clip();
+      ctx.drawImage(old,dx,dy,1080*scale,1920*scale);
+      ctx.restore();
+    }
+    lettering(432,1259.4,216,43.2,54,94.8,.9);
+    lettering(312,1390,456,112,0,26,1);
+    ornaments(ctx);
+    drawName(ctx,name);
+    const title = new Image(), greeting = new Image();
+    title.alt = greeting.alt = '';
+    title.className = old.className + ' dedication';
+    greeting.className = old.className + ' greeting';
+    title.src = sheet.toDataURL('image/png');
+    greeting.src = title.src;
+    sheet.width = sheet.height = 0;
+    await Promise.all([ready(title), ready(greeting)]);
+    old.replaceWith(title,greeting);
+    const headline = byId('blessing').querySelector('h1');
+    headline.textContent = name + headline.textContent;
+    original.alt = headline.textContent + ' 冬夜窗边的生日茶桌';
+    stamp = title;
+  }
+
   async function loadCover(reload = false) {
     status();
     try {
@@ -131,6 +248,7 @@
       insideReady = prepare('.inside', true).then(() => true, () => false);
     }
     const ok = await insideReady;
+    if (ok && gift) await addDedication().catch(() => {});
     clearTimeout(timer);
     status();
     cover.disabled = false;
@@ -164,23 +282,64 @@
     if (window.scrollY > 0) window.scrollTo(0, 0);
   });
 
-  // This is the actual same-origin PNG. There are no layers above its touch area.
+  // A personal print is composed on the device. No upload is necessary.
   function pictureState(result) {
+    pictureStatus = result;
     original.hidden = byId('hint').hidden = result !== 'ready';
     byId('download').hidden = wechat || result !== 'ready';
     byId('pending').hidden = result !== 'pending';
     byId('reload-image').hidden = result !== 'failed';
   }
-  function preloadOriginal(reload = false) {
-    if (original.hasAttribute('src') && !reload) return;
+  async function makePicture() {
+    if (!stamp) return basePicture;
+    const base = new Image();
+    base.src = basePicture;
+    await ready(base);
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1920;
+    try {
+      const ctx = canvas.getContext('2d', {alpha:false});
+      ctx.drawImage(base,0,0);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(288,1236,504,268);
+      ctx.clip();
+      ctx.drawImage(document.querySelector('.inside .plate'),0,0,1080,1920);
+      ctx.drawImage(stamp,0,0);
+      ctx.restore();
+      if (!canvas.toBlob) return canvas.toDataURL('image/png');
+      const png = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
+      if (!png) throw new Error('PNG export failed');
+      if (wechat) return new Promise((resolve,reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(png);
+      });
+      if (pictureURL) URL.revokeObjectURL(pictureURL);
+      pictureURL = URL.createObjectURL(png);
+      return pictureURL;
+    } finally {
+      canvas.width = canvas.height = 0;
+    }
+  }
+  async function preloadOriginal(reload = false) {
+    if (pictureStatus === 'pending' || (!reload && pictureStatus !== 'idle')) return;
     pictureState('pending');
-    original.onload = () => pictureState('ready');
-    original.onerror = () => pictureState('failed');
-    original.src = byId('download').getAttribute('href');
+    try {
+      const src = await makePicture();
+      original.src = src;
+      await ready(original);
+      if (stamp) download.href = src;
+      pictureState('ready');
+    } catch (_) {
+      pictureState('failed');
+    }
   }
   byId('save').addEventListener('click', () => {
     if (state !== 'final') return;
-    if (original.complete && !original.naturalWidth) preloadOriginal(true);
+    if (pictureStatus === 'failed' || pictureStatus === 'idle') preloadOriginal(true);
     viewer.hidden = false;
     viewer.scrollTop = 0;
     document.body.classList.add('viewing');

@@ -209,11 +209,16 @@ button:active, a:active { color: white; }
 [data-state="celebrating"]:not(.quiet) #sparks { display: block; }
 .lines { opacity: 0; }
 .heading { clip-path: inset(0 0 21.614583%); }
+/* The two lines share one local layer. Split at the blank strip at y=1390. */
+.heading.dedication { clip-path: inset(0 0 27.604167%); }
+.heading.greeting { clip-path: inset(72.395833% 0 21.614583%); }
 .message { clip-path: inset(78.385417% 0 11.197917%); }
 .postscript { clip-path: inset(88.802083% 0 0); }
 [data-state="celebrating"] .wish-text { animation: disappear 230ms ease-out both; }
 [data-state="celebrating"] .light { animation: extinguish 230ms ease-in both; }
 [data-state="celebrating"] .heading { animation: appear 450ms 620ms ease-in-out both; }
+[data-state="celebrating"]:not(.quiet) .dedication { animation: appear 340ms 620ms ease-in-out both; }
+[data-state="celebrating"]:not(.quiet) .greeting { animation: appear 330ms 760ms ease-in-out both; }
 [data-state="celebrating"] .message { animation: appear 480ms 1050ms ease-in-out both; }
 [data-state="celebrating"] .postscript { animation: appear 600ms 1600ms ease-in-out both; }
 @keyframes extinguish {
