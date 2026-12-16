@@ -8,10 +8,10 @@
   <link rel="icon" href="data:,">
   <link rel="preload" as="image" href="assets/envelope.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/cover-type.svg" fetchpriority="high">
-  <link rel="stylesheet" href="card.css?v=2">
+  <link rel="stylesheet" href="card.css?v=3">
   <script src="music.js" defer></script>
   <script src="effects.js" defer></script>
-  <script src="card.js?v=2" defer></script>
+  <script src="card.js?v=3" defer></script>
 </head>
 <body>
   <main id="letter" data-state="loading">
@@ -102,11 +102,13 @@
 
   <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="保存生日贺卡" hidden>
     <div class="picture">
+      <img id="quick" width="1080" height="1920" alt="贺卡预览" hidden>
       <img id="original" width="1080" height="1920" alt="12 月 23 日生日贺卡，桑多涅和冬夜窗边的生日茶桌" hidden>
-      <p id="pending" role="status">正在载入高清贺卡…</p>
-      <button id="reload-image" hidden>重新加载图片</button>
     </div>
     <div class="viewer-actions">
+      <span id="pending" role="status" hidden>正在载入高清贺卡…</span>
+      <a id="quick-save" download="birthday-preview.png" hidden>保存预览</a>
+      <button id="reload-image" hidden>重试高清图</button>
       <span id="hint" hidden>长按图片保存</span>
       <a id="download" href="assets/birthday-1223.png" download="birthday-1223.png" hidden>下载原图</a>
       <button id="close">关闭</button>

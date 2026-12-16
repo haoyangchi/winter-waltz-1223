@@ -301,7 +301,7 @@ body.viewing { overflow: hidden; }
   overscroll-behavior: contain;
 }
 .picture { display: grid; place-items: center; background: #10203a; }
-#original {
+#original, #quick {
   display: block;
   position: absolute;
   inset: 0;
@@ -313,6 +313,17 @@ body.viewing { overflow: hidden; }
   touch-action: auto;
 }
 #hint { padding: 0 2px; color: var(--cream); font-size: 14px; }
+#pending, #quick-save {
+  font-size: 14px;
+  padding: 0 2px;
+  color: var(--cream);
+  white-space: nowrap;
+}
+#quick-save { color: #f5d79e; text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 360px) {
+  #pending, #quick-save { font-size: 13px; }
+  .viewer-actions > * { padding-inline: 7px; }
+}
 @media (max-width: 350px) { .viewer-actions { gap: 5px; font-size: 14px; } }
 .quiet[data-state="opening"] .leaf { animation: disappear 140ms both; }
 .quiet[data-state="celebrating"] :is(.light, .wish-text) { animation: disappear 90ms both; }

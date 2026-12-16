@@ -283,12 +283,78 @@
   });
 
   // A personal print is composed on the device. No upload is necessary.
+  const quick = byId('quick'), quickSave = byId('quick-save'), pending = byId('pending');
+  let drawingQuick = false;
   function pictureState(result) {
     pictureStatus = result;
-    original.hidden = byId('hint').hidden = result !== 'ready';
-    byId('download').hidden = wechat || result !== 'ready';
-    byId('pending').hidden = result !== 'pending';
+    const hd = result === 'ready';
+    original.hidden = byId('hint').hidden = !hd;
+    download.hidden = wechat || !hd;
+    if (hd) {
+      quick.hidden = true;
+      quick.removeAttribute('src');
+      quickSave.removeAttribute('href');
+    }
+    quickSave.hidden = wechat || quick.hidden;
+    pending.hidden = hd || (result === 'failed' && (!wechat || quick.hidden));
+    pending.textContent = quick.hidden ? '正在载入高清贺卡…' :
+      !wechat ? '高清图载入中' : result === 'failed' ? '长按保存预览' : '长按可保存预览 · 高清图载入中';
     byId('reload-image').hidden = result !== 'failed';
+  }
+
+  async function encodePrint(canvas, portable) {
+    if (!canvas.toBlob) return canvas.toDataURL('image/png');
+    const png = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
+    if (!png) throw new Error('PNG export failed');
+    if (portable) return new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(png);
+    });
+    if (pictureURL) URL.revokeObjectURL(pictureURL);
+    pictureURL = URL.createObjectURL(png);
+    return pictureURL;
+  }
+
+  // A slow original must never make the recipient wait on a blank page.
+  // Compose a clearly labelled preview from decoded art only on demand.
+  async function showQuickPrint() {
+    if (pictureStatus === 'ready' || !quick.hidden || drawingQuick) return;
+    drawingQuick = true;
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1920;
+    try {
+      const ctx = canvas.getContext('2d', {alpha:false});
+      ctx.drawImage(document.querySelector('.inside .plate'),0,0,1080,1920);
+      if (stamp) {
+        ctx.drawImage(stamp,0,0);
+        ctx.beginPath();
+        ctx.rect(0,1505,1080,415);
+        ctx.clip();
+      }
+      ctx.drawImage(document.querySelector('.inside .message'),0,0,1080,1920);
+      // Display the composite in the same frame as the tap, behind both
+      // saveable images, while the device finishes encoding the PNG.
+      canvas.className = 'plate';
+      canvas.style.pointerEvents = 'none';
+      canvas.setAttribute('aria-hidden','true');
+      quick.before(canvas);
+      const url = await encodePrint(canvas,true);
+      if (pictureStatus === 'ready') return;
+      quick.src = url;
+      await ready(quick);
+      if (pictureStatus === 'ready') return;
+      quick.alt = original.alt + '（预览）';
+      if (!wechat) quickSave.href = url;
+      quick.hidden = false;
+      pictureState(pictureStatus);
+    } finally {
+      drawingQuick = false;
+      canvas.remove();
+      canvas.width = canvas.height = 0;
+    }
   }
   async function makePicture() {
     if (!stamp) return basePicture;
@@ -308,18 +374,7 @@
       ctx.drawImage(document.querySelector('.inside .plate'),0,0,1080,1920);
       ctx.drawImage(stamp,0,0);
       ctx.restore();
-      if (!canvas.toBlob) return canvas.toDataURL('image/png');
-      const png = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
-      if (!png) throw new Error('PNG export failed');
-      if (wechat) return new Promise((resolve,reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(png);
-      });
-      if (pictureURL) URL.revokeObjectURL(pictureURL);
-      pictureURL = URL.createObjectURL(png);
-      return pictureURL;
+      return await encodePrint(canvas,wechat);
     } finally {
       canvas.width = canvas.height = 0;
     }
@@ -342,6 +397,7 @@
     if (pictureStatus === 'failed' || pictureStatus === 'idle') preloadOriginal(true);
     viewer.hidden = false;
     viewer.scrollTop = 0;
+    showQuickPrint().catch(() => {});
     document.body.classList.add('viewing');
     main.setAttribute('inert', '');
     focus(byId('close'));
