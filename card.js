@@ -3,6 +3,8 @@
 (() => {
   const byId = id => document.getElementById(id);
   const main = byId('letter');
+  const tempo = .75;
+  main.style.setProperty('--tempo', String(tempo));
   const cover = byId('open'), wish = byId('wish');
   const notice = byId('notice'), retry = byId('retry');
   const viewer = byId('viewer'), original = byId('original');
@@ -50,7 +52,7 @@
     if (paperReady || motion.matches) return;
     try { paperReady = makeEnvelope(); } catch (_) { paperReady = false; }
   }
-  let timer, frame, elapsed = 0, previous = 0, duration = 0;
+  let timer, frame, elapsed = 0, previous = 0, duration = 0, rate = 1;
   let paused = document.hidden;
 
   function focus(element) {
@@ -70,7 +72,7 @@
   // No timer advances a wish. This loop only runs during the two transitions.
   function tick() {
     const now = performance.now();
-    elapsed += Math.max(0, now - previous);
+    elapsed += Math.max(0, now - previous) * rate;
     previous = now;
     if (state === 'celebrating' && !main.classList.contains('quiet')) {
       if (elapsed >= 180 && elapsed < 1450) effects.draw(elapsed);
@@ -97,7 +99,9 @@
     setState(next);
     elapsed = 0;
     duration = motion.matches ? reduced : normal;
+    rate = motion.matches || (next === 'opening' && !paperReady) ? 1 : tempo;
     previous = performance.now();
+    if (next === 'opening') music.unseal(main.classList.contains('opening-envelope'));
     if (!paused) frame = requestAnimationFrame(tick);
   }
 
@@ -234,6 +238,7 @@
       await prepare('.front', reload);
       setState('sealed');
       music.prepare();
+      insideReady.then(ok => { if (ok) music.prefetch(); });
       if (window.requestIdleCallback) requestIdleCallback(prepareEnvelope,{timeout:500});
       else requestAnimationFrame(prepareEnvelope);
       if (reload) focus(cover);
@@ -260,7 +265,7 @@
     if (state !== 'sealed' || openingRequested) return;
     openingRequested = true;
     openedAt = performance.now();
-    music.open();
+    const soundReady = music.open();
     cover.disabled = true;
     status();
     main.classList.add('waiting');
@@ -273,6 +278,7 @@
     }
     const ok = await insideReady;
     if (ok && gift) await prepareTitle();
+    if (ok) await soundReady;
     clearTimeout(timer);
     main.classList.remove('waiting');
     status();

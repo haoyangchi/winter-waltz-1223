@@ -132,14 +132,16 @@ button:active, a:active { color: white; }
   box-shadow: inset 0 0 0 4px #19375ab3;
 }
 
+/* The transition clock and these durations use the same rate set by card.js.
+   Reduced-motion fades and waiting for network requests use real time. */
 /* The upright fold lies at y=504 of the original 941 × 1672 cover.
    Both faces share one hinge but the inner face sits behind the card. */
 .leaf { overflow: hidden; }
 .fold { display: none; }
 .opening-envelope {
   --depth: clamp(810px, 262vw, 1330px);
-  --drop: 795ms 695ms cubic-bezier(.49,.03,.44,1) both;
-  --rise: 1050ms 472ms cubic-bezier(.34,.045,.24,1) both;
+  --drop: calc(795ms / var(--tempo)) calc(695ms / var(--tempo)) cubic-bezier(.49,.03,.44,1) both;
+  --rise: calc(1050ms / var(--tempo)) calc(472ms / var(--tempo)) cubic-bezier(.34,.045,.24,1) both;
 }
 .opening-envelope .fold { display: block; }
 .retreat, .retreat canvas, #mat {
@@ -155,23 +157,23 @@ button:active, a:active { color: white; }
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
-.opening-envelope .salutation { animation: disappear 235ms 105ms ease-out both; }
-.opening-envelope #mat { animation: appear 70ms 115ms both; }
+.opening-envelope .salutation { animation: disappear calc(235ms / var(--tempo)) calc(105ms / var(--tempo)) ease-out both; }
+.opening-envelope #mat { animation: appear calc(70ms / var(--tempo)) calc(115ms / var(--tempo)) both; }
 .opening-envelope .scene {
   transform-origin: 50% 0;
-  animation: pick-up var(--rise), appear 65ms 92ms both;
+  animation: pick-up var(--rise), appear calc(65ms / var(--tempo)) calc(92ms / var(--tempo)) both;
 }
 /* Split the turn precisely at 90 degrees so a WebView that draws both
    faces can never put the outside of the lid on top of the portrait. */
 .opening-envelope #lid {
-  animation: unseal 252ms 143ms cubic-bezier(.544,.03845,.705,.5297) both,
-             disappear 395ms steps(1,end) both;
+  animation: unseal calc(252ms / var(--tempo)) calc(143ms / var(--tempo)) cubic-bezier(.544,.03845,.705,.5297) both,
+             disappear calc(395ms / var(--tempo)) steps(1,end) both;
 }
 .opening-envelope #lining {
-  animation: turn-lining 418ms 395ms cubic-bezier(.1698,.5108,.413,1) both,
-             appear 395ms steps(1,end) both;
+  animation: turn-lining calc(418ms / var(--tempo)) calc(395ms / var(--tempo)) cubic-bezier(.1698,.5108,.413,1) both,
+             appear calc(395ms / var(--tempo)) steps(1,end) both;
 }
-.opening-envelope #shade { animation: shade 430ms 145ms ease-out both; }
+.opening-envelope #shade { animation: shade calc(430ms / var(--tempo)) calc(145ms / var(--tempo)) ease-out both; }
 .opening-envelope .retreat { animation: slip var(--drop); }
 .opening-envelope .pull { overflow: hidden; animation: reveal var(--drop); }
 .opening-envelope .inside {
@@ -188,9 +190,9 @@ button:active, a:active { color: white; }
   border: 2px solid #f3dfbd;
   outline: 1px solid #b88339;
   outline-offset: -4px;
-  animation: disappear 235ms 1240ms ease-out both;
+  animation: disappear calc(235ms / var(--tempo)) calc(1240ms / var(--tempo)) ease-out both;
 }
-.opening-envelope .wish-text { animation: appear 355ms 1065ms ease-out both; }
+.opening-envelope .wish-text { animation: appear calc(355ms / var(--tempo)) calc(1065ms / var(--tempo)) ease-out both; }
 @keyframes unseal {
   from { transform: perspective(var(--depth)) rotateX(0deg); }
   to { transform: perspective(var(--depth)) rotateX(90deg); }
@@ -236,8 +238,8 @@ button:active, a:active { color: white; }
   left: 0; top: -25%;
   width: 100%; height: 150%;
 }
-.opening-envelope .glint { animation: gleam 180ms ease-in-out both; }
-.opening-envelope #sheen { animation: sweep 180ms linear both; }
+.opening-envelope .glint { animation: gleam calc(180ms / var(--tempo)) ease-in-out both; }
+.opening-envelope #sheen { animation: sweep calc(180ms / var(--tempo)) linear both; }
 .waiting:not(.quiet) .glint { animation: wait-glint 1800ms ease-in-out infinite; }
 .waiting:not(.quiet) #sheen { animation: sweep 1800ms ease-in-out infinite; }
 @keyframes wait-glint { 0%, 12%, 72%, 100% { opacity: 0; } 44% { opacity: .55; } }
@@ -255,7 +257,7 @@ button:active, a:active { color: white; }
 .light, .flame { transform-origin: 50% 66.666667%; }
 .light { contain: paint; }
 :is([data-state="opening"], [data-state="wish"], [data-state="celebrating"]):not(.quiet) .flame {
-  animation: flicker 1770ms ease-in-out infinite;
+  animation: flicker calc(1770ms / var(--tempo)) ease-in-out infinite;
 }
 @keyframes flicker {
   0%, 100% { transform: rotate(.4deg) scaleY(1); }
@@ -283,13 +285,13 @@ button:active, a:active { color: white; }
 .heading.greeting { clip-path: inset(72.395833% 0 21.614583%); }
 .message { clip-path: inset(78.385417% 0 11.197917%); }
 .postscript { clip-path: inset(88.802083% 0 0); }
-[data-state="celebrating"] .wish-text { animation: disappear 230ms ease-out both; }
-[data-state="celebrating"] .light { animation: extinguish 285ms ease-in-out both; }
-[data-state="celebrating"] .heading { animation: appear 450ms 620ms ease-in-out both; }
-[data-state="celebrating"]:not(.quiet) .dedication { animation: appear 340ms 620ms ease-in-out both; }
-[data-state="celebrating"]:not(.quiet) .greeting { animation: appear 330ms 760ms ease-in-out both; }
-[data-state="celebrating"] .message { animation: appear 480ms 1050ms ease-in-out both; }
-[data-state="celebrating"] .postscript { animation: appear 600ms 1600ms ease-in-out both; }
+[data-state="celebrating"] .wish-text { animation: disappear calc(230ms / var(--tempo)) ease-out both; }
+[data-state="celebrating"] .light { animation: extinguish calc(285ms / var(--tempo)) ease-in-out both; }
+[data-state="celebrating"] .heading { animation: appear calc(450ms / var(--tempo)) calc(620ms / var(--tempo)) ease-in-out both; }
+[data-state="celebrating"]:not(.quiet) .dedication { animation: appear calc(340ms / var(--tempo)) calc(620ms / var(--tempo)) ease-in-out both; }
+[data-state="celebrating"]:not(.quiet) .greeting { animation: appear calc(330ms / var(--tempo)) calc(760ms / var(--tempo)) ease-in-out both; }
+[data-state="celebrating"] .message { animation: appear calc(480ms / var(--tempo)) calc(1050ms / var(--tempo)) ease-in-out both; }
+[data-state="celebrating"] .postscript { animation: appear calc(600ms / var(--tempo)) calc(1600ms / var(--tempo)) ease-in-out both; }
 @keyframes extinguish {
   0% { opacity: 1; transform: scale(1); }
   27% { opacity: 1; transform: rotate(10deg) scale(.92,1.02); }
@@ -307,9 +309,9 @@ button:active, a:active { color: white; }
   transform: translate(-50%,-50%);
   opacity: 0;
 }
-.left-star { left: 12.037037%; --shine: 1705ms; }
-.right-star { left: 87.592593%; --shine: 1815ms; }
-[data-state="celebrating"]:not(.quiet) .twin { animation: twinkle 380ms var(--shine) ease-in-out both; }
+.left-star { left: 12.037037%; --shine: calc(1705ms / var(--tempo)); }
+.right-star { left: 87.592593%; --shine: calc(1815ms / var(--tempo)); }
+[data-state="celebrating"]:not(.quiet) .twin { animation: twinkle calc(380ms / var(--tempo)) var(--shine) ease-in-out both; }
 @keyframes twinkle {
   from { opacity: 0; transform: translate(-50%,-50%) scale(.45); }
   45% { opacity: .92; transform: translate(-50%,-50%) scale(1.12); }
@@ -358,7 +360,7 @@ button:active, a:active { color: white; }
   padding-top: 4px;
 }
 #actions, #notice, .viewer-actions { display: flex; align-items: center; gap: 12px; }
-#actions { animation: appear 240ms ease-out both; }
+#actions { animation: appear calc(240ms / var(--tempo)) ease-out both; }
 .below button, .viewer-actions > *, #reload-image {
   min-height: 44px;
   display: inline-flex;
